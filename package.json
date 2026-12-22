@@ -1,0 +1,34 @@
+{
+  "name": "scopeguard-forge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ScopeGuard AI - scope creep detection, effort estimation and change-request drafting for Jira",
+  "license": "MIT",
+  "keywords": [
+    "forge",
+    "jira",
+    "scope-creep",
+    "change-request",
+    "rovo"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:engine": "node --test test/engine.test.js test/analyze.test.js test/documents.test.js test/risk.test.js",
+    "test:manifest": "node --test test/manifest.test.js",
+    "demo": "node scripts/demo.js",
+    "demo:whatif": "node scripts/demo.js"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/bridge": "^7.4.0",
+    "@forge/kvs": "^2.1.3",
+    "@forge/react": "^12.6.0",
+    "@forge/resolver": "^2.0.2"
+  },
+  "devDependencies": {
+    "js-yaml": "^4.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

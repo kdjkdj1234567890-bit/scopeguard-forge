@@ -1,0 +1,33 @@
+Client: Acme Retail Group
+Project: Commerce platform modernisation
+Currency: USD
+Rate: $85/hour
+
+Deliverables
+1. Storefront redesign (desktop + responsive web) - homepage, hero area, category pages, product detail page, footer (est. 160h, revisions: 2)
+2. Checkout flow with Stripe payments - cart review, address, card payment, order confirmation (est. 120h, revisions: 2)
+3. Reporting module: 4 standard sales reports - daily revenue, top products, conversion funnel, refunds, CSV export (est. 80h, revisions: 2)
+4. Admin panel: roles and permissions - admin, merchandiser, support roles with audit log (est. 64h, revisions: 2)
+5. Product search and faceted filters - keyword search, category/price/size/colour facets, ranking (est. 96h, revisions: 2)
+6. Content migration of 1,200 product pages - images, descriptions, URL redirects (est. 72h, revisions: 1)
+7. QA, launch and 30 days of warranty support - regression testing, cutover runbook, defect warranty (est. 40h, revisions: 1)
+
+Out of scope
+- Native mobile applications for iOS or Android
+- ERP integration (SAP, NetSuite, Oracle)
+- Localization and translation beyond English
+- Custom AI, machine learning and recommendation models
+- GDPR, SOC 2 and any formal compliance certification or legal audit
+- Training beyond two workshops and ongoing content copywriting
+
+Assumptions
+- Client supplies brand assets and product imagery within 5 business days of kickoff
+- Stripe account is verified and merchant onboarding is completed by the client
+- Single region deployment (EU) with up to 20,000 monthly orders
+- Client provides access to the legacy product database before the migration sprint
+
+Support
+30 days of warranty support after go-live
+
+Change control
+Any work outside the deliverables above requires a signed change request before it starts.

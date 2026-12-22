@@ -1,0 +1,177 @@
+modules:
+  jira:issuePanel:
+    - key: scopeguard-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: ScopeGuard AI
+      description: Check this issue against the signed SOW and draft a change request
+        in one click
+      icon: resource:static;icon.svg
+  jira:projectPage:
+    - key: scopeguard-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: ScopeGuard Risk
+  trigger:
+    - key: scopeguard-issue-trigger
+      function: onIssueEvent
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+    - key: scopeguard-comment-trigger
+      function: onCommentEvent
+      events:
+        - avi:jira:created:comment
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: onIssueEvent
+      handler: triggers.onIssueEvent
+    - key: onCommentEvent
+      handler: triggers.onCommentEvent
+    - key: analyzeScopeFn
+      handler: actions.analyzeScope
+    - key: listScopeRisksFn
+      handler: actions.listScopeRisks
+    - key: draftChangeRequestFn
+      handler: actions.draftChangeRequest
+    - key: recordDecisionFn
+      handler: actions.recordDecision
+  action:
+    - key: analyze-scope-request
+      name: Analyze scope of a request
+      function: analyzeScopeFn
+      actionVerb: GET
+      description: >-
+        Compare a request, issue or client comment against the project's signed
+        statement of work (SOW) and return a scope verdict with estimated extra
+        hours, cost and the evidence used.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key that owns the SOW, for example ACME.
+        requestText:
+          title: Request text
+          type: string
+          required: true
+          description: The raw request, issue summary, description or client comment to
+            analyze.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Optional Jira issue key (for example ACME-142) when the request
+            comes from an issue.
+    - key: list-scope-risks
+      name: List scope risks for a project
+      function: listScopeRisksFn
+      actionVerb: GET
+      description: >-
+        Return the accumulated scope-creep risk for a Jira project: total extra
+        hours and money at risk, risk band, top drivers and the latest
+        detections.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key to report on.
+    - key: draft-change-request
+      name: Draft a change request
+      function: draftChangeRequestFn
+      actionVerb: CREATE
+      description: >-
+        Draft a polite client email plus a formal change request (CR) with
+        effort, cost and schedule impact for a request that falls outside the
+        SOW.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key that owns the SOW.
+        requestText:
+          title: Request text
+          type: string
+          required: true
+          description: The request to turn into a change request.
+    - key: record-scope-decision
+      name: Record a scope decision
+      function: recordDecisionFn
+      actionVerb: UPDATE
+      description: >-
+        Record whether a flagged request was approved as billable change,
+        declined, or accepted as a free concession, so the risk dashboard stays
+        accurate.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key.
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key whose detection is being decided.
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: One of approved_change, declined, or free_concession.
+  rovo:mcp:
+    - key: scopeguard-mcp
+      name: ScopeGuard
+      tools:
+        - analyze-scope-request
+        - list-scope-risks
+        - draft-change-request
+        - record-scope-decision
+  rovo:skill:
+    - key: scope-creep-triage
+      source:
+        dir: skills/scope-creep-triage
+      dependencies:
+        tools:
+          - analyze-scope-request
+          - list-scope-risks
+          - draft-change-request
+  rovo:agent:
+    - key: scopeguard-agent
+      name: ScopeGuard Analyst
+      description: Guard the SOW — spot scope creep and draft change requests
+      icon: resource:static;icon.svg
+      prompt: resource:static;agent-prompt.md
+      conversationStarters:
+        - Is ACME-142 in scope for our SOW?
+        - How much scope creep is at risk on this project?
+        - Draft a change request for the extra reporting request
+      actions:
+        - analyze-scope-request
+        - list-scope-risks
+        - draft-change-request
+        - record-scope-decision
+      skills:
+        - scope-creep-triage
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: static
+    path: static
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/c66053cc-c0b5-4f35-a27b-a5490c2801f9
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
